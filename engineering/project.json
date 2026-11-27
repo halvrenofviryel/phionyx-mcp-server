@@ -1,0 +1,49 @@
+{
+  "schema": "phionyx.project-engineering.v1",
+  "project": "phionyx-mcp-server",
+  "scope": "Existing offline adapter suite",
+  "checks": {
+    "offline": [
+      {
+        "name": "bounded-existing-tests",
+        "argv": [
+          "{python}",
+          "-B",
+          "-m",
+          "pytest",
+          "tests",
+          "-q",
+          "-p",
+          "no:cacheprovider",
+          "--junitxml={junit}",
+          "--basetemp={output}/pytest-tmp"
+        ],
+        "env": {
+          "PYTHONPATH": "{repo}/src",
+          "PHIONYX_PROJECT_ROOT": "{output}/isolated-project",
+          "PHIONYX_ACTIVE_TRACE_FILE": "{output}/active-trace",
+          "PHIONYX_MCP_AUDIT_ROOT": "{output}/mcp-audit",
+          "PHIONYX_OPENAI_AGENTS_AUDIT_ROOT": "{output}/openai_agents-audit",
+          "PHIONYX_LANGCHAIN_AUDIT_ROOT": "{output}/langchain-audit",
+          "PHIONYX_LETTA_AUDIT_ROOT": "{output}/letta-audit"
+        },
+        "requires_junit": true,
+        "timeout_seconds": 180
+      }
+    ]
+  },
+  "documentation": [
+    "docs/engineering/ARCHITECTURE.md",
+    "docs/engineering/DEVELOPMENT.md"
+  ],
+  "required_dependencies": [
+    "pytest",
+    "pytest-asyncio",
+    "jsonschema",
+    "cryptography",
+    "mcp"
+  ],
+  "customer_release_ready": false,
+  "setup": "Python >=3.10, pyproject [test]/[dev], mcp, cryptography, pydantic and compatible phionyx-core. Set PYTHONPATH=src for source tests. Tests use fixture keys/temporary stores.",
+  "status_notes": []
+}

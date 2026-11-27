@@ -40,3 +40,10 @@ dmypy.json
 
 # Phionyx runtime artefacts
 .phionyx/
+
+# Phionyx local engineering artifacts
+/engineering-results/
+/.engineering-venv/
+__pycache__/
+.pytest_cache/
+*.pyc
