@@ -1,11 +1,11 @@
 # phionyx-mcp-server
 
 > The MCP trust boundary in the Phionyx runtime — descriptor signing, signed
-> evidence envelopes, and a tamper-evident audit chain over third-party MCP tool calls.
+> evidence envelopes, and a hash-chained audit chain over third-party MCP tool calls.
 
 `phionyx-mcp-server` sits between an MCP-capable host (Claude Desktop, Cursor, Zed,
 VS Code, JetBrains) and any third-party MCP server it talks to, producing
-tamper-evident evidence at every trust-boundary crossing. It closes a security gap
+hash-chained evidence at every trust-boundary crossing (un-rechained edits are detectable; producer authenticity requires a configured signer). It closes a security gap
 the MCP specification
 ([2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25)) explicitly
 defers to implementors:
@@ -31,12 +31,13 @@ cross-attribute them:
   vendor-neutral open format for an AI **decision receipt** — one signed,
   hash-chained, offline-checkable record per runtime decision, readable by anyone
   and tied to no vendor. AIREP is a *proposed* format, not a ratified standard.
+  AIREP v0.2.0-beta.1 was published on 9 September 2026 as an experimental prerelease: it ships a first-party Python producer for Decision, Control, Execution and Effect artifacts, runnable lifecycle examples and structured reconciliation; the v0.1 line remains frozen and supported. External implementation results are version- and role-specific — an independently authored producer measured against frozen v0.1.2, and an independently implemented consumer/verifier measured against an earlier v0.2 handoff — and they do not establish same-beta producer-to-consumer interoperability.
   Phionyx's **Reasoned Governance Envelope (RGE)** is developed alongside AIREP;
   a conformant projection between the two is **not implemented** (measured 2026-08-06: AIREP's own reference verifier rejects an RGE envelope handed to it directly).
 
-**This package** is the outward MCP **trust boundary** — it produces signed,
-hash-chained evidence over third-party MCP tool calls. The envelopes it emits are
-RGE records (a Phionyx profile of AIREP). It interoperates with the gate through a
+**This package** is the outward MCP **trust boundary** — it produces hash-chained
+evidence (optionally Ed25519-signed) over third-party MCP tool calls. The envelopes
+it emits are RGE records. It interoperates with the gate through a
 shared session trace, so both governance surfaces share one view.
 
 ## Status
@@ -45,7 +46,7 @@ shared session trace, so both governance surfaces share one view.
 stubs that return structured `not_implemented` markers (callers can detect server
 maturity). The two load-bearing capabilities — descriptor verification and
 tool-call audit — are live. Envelopes follow **RGE v0.2** (Reasoned Governance
-Envelope), the Phionyx profile of AIREP.
+Envelope).
 
 | # | Capability | Status |
 |---|---|---|
@@ -121,7 +122,7 @@ demo HMAC verifier; neither → **signatures are not checked** (hash continuity 
 The result carries an `assurance` block separating the dimensions — `schema`,
 `hash_continuity`, `signature_performed`, `signature_valid`, `algorithm`, `key_id`,
 `key_trust`, `revocation`, `overall_assurance` (E0/E1/E2/INVALID). `key_trust` and
-`revocation` are `NOT_MEASURED` here — they are AIREP-profile concerns an RGE v0.2
+`revocation` are `NOT_MEASURED` here — they are concerns AIREP defines but an RGE v0.2
 envelope does not carry, reported rather than faked.
 
 ## Persistence
@@ -138,8 +139,8 @@ implementation (S3, DynamoDB, …).
 
 ## Schema — RGE v0.2
 
-Envelopes conform to **RGE v0.2** (Reasoned Governance Envelope), the Phionyx
-profile of the AI Runtime Evidence Protocol (AIREP). The signature
+Envelopes conform to **RGE v0.2** (Reasoned Governance Envelope). RGE is being
+developed toward AIREP interoperability; no AIREP-conformance claim is made. The signature
 covers all envelope content except the self-referential
 `mcp_tool_audit.signed_envelope_ref`. The schema, RFC, and worked examples ship in
 this repository.
