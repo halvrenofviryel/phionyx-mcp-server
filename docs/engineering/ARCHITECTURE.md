@@ -1,6 +1,6 @@
 # phionyx-mcp-server — engineering architecture
 
-Private consolidation inspection: 27 November 2026. Existing normative and
+Source consolidation inspection: 27 November 2026. Existing normative and
 historical documents retain their versions; this is a current developer map.
 
 Outward MCP trust-boundary adapter v0.2.2: tool descriptor comparison, RGE envelope creation and dimension-separated chain verification.
